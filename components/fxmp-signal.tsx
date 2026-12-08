@@ -1,14 +1,9 @@
 "use client";
 
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 
-// Port of the FXMP VI Desktop portal renderer; the polygons trace this site's X favicon.
-type Point = readonly [number, number];
-const mark: readonly (readonly Point[])[] = [
-  [[-.62, -.62], [-.31, -.62], [0, -.25], [-.19, -.03]],
-  [[.62, -.62], [.31, -.62], [-.62, .62], [-.31, .62]],
-  [[.62, .62], [.31, .62], [0, .25], [.19, .03]],
-];
+import { mark, type Point } from "@/lib/signal-geometry";
+
 function contains(x: number, y: number, polygon: readonly Point[]) {
   let inside = false;
   for (let i = 0, j = polygon.length - 1; i < polygon.length; j = i++) {
@@ -51,154 +46,71 @@ for (let row = 0; row < rows; row++) {
 }
 const art = letters.map(layer => layer.join("\n"));
 
-type V3 = readonly [number, number, number];
-type Surface = { points: readonly V3[]; front: boolean };
-
-const faces: Surface[] = mark.flatMap(polygon => {
-  const cap = (z: number): V3[] => polygon.map(([x, y]) => [x, y, z]);
-  const walls = polygon.map(([x, y], i): Surface => {
-    const [nx, ny] = polygon[(i + 1) % polygon.length];
-    return { points: [[x, y, -.22], [nx, ny, -.22], [nx, ny, 0], [x, y, 0]], front: false };
-  });
-  return [{ points: cap(-.22), front: false }, ...walls, { points: cap(0), front: true }];
-});
-
-function drawScene(ctx: CanvasRenderingContext2D, time: number, mx: number, my: number) {
-  const pitch = -.17 + Math.cos(time * .92) * .17 + my * .24;
-  const yaw = -.25 + Math.sin(time * .81) * .58 + mx * .41;
-  const roll = .08 + Math.sin(time * .64) * .15;
-  const cy = Math.cos(yaw), sy = Math.sin(yaw), cp = Math.cos(pitch), sp = Math.sin(pitch);
-  const cr = Math.cos(roll), sr = Math.sin(roll);
-  function project([x, y, z]: V3): V3 {
-    const a = x * cy + z * sy;
-    const b = z * cy - x * sy;
-    const c = y * cp - b * sp;
-    const d = b * cp + y * sp;
-    const scale = 2.85 / (2.85 - d);
-    return [cols * (.51 + (a * cr - c * sr) * scale / 2.60),
-      rows * (.48 + (a * sr + c * cr) * scale / 1.67), d];
-  }
-  ctx.clearRect(0, 0, cols, rows);
-  function orbits(front: boolean) {
-    for (let ring = 0; ring < 3; ring++) {
-      const rate = ring === 1 ? -.56 : .48;
-      const slant = .22 + ring * .45;
-      for (let n = 0; n < 68; n++) {
-        const a = n / 68 * Math.PI * 2 + time * rate + ring * 1.7;
-        if ((n * 7 + ring) % 11 > 7) continue;
-        const rad = 1.06 + ring * .056;
-        const [x, y, z] = project([Math.cos(a) * rad, Math.sin(a) * .38 * Math.cos(slant) - .035,
-          Math.sin(a) * .64 * Math.sin(slant)]);
-        if ((z > .08) !== front) continue;
-        ctx.fillStyle = "rgb(" + Math.round(92 + (1 + Math.cos(a)) * 34) + ",0,0)";
-        ctx.fillRect(x, y, .94, .94);
-      }
-    }
-  }
-  orbits(false);
-  const surfaces = faces.map(face => {
-    const points = face.points.map(project);
-    return { ...face, points, z: points.reduce((sum, point) => sum + point[2], 0) / points.length };
-  }).sort((a, b) => a.z - b.z);
-  for (const face of surfaces) {
-    ctx.beginPath();
-    face.points.forEach(([x, y], i) => i ? ctx.lineTo(x, y) : ctx.moveTo(x, y));
-    ctx.closePath();
-    ctx.fillStyle = face.front ? "rgb(0,0,237)" : "rgb(0,162,0)";
-    ctx.fill();
-  }
-  orbits(true);
-  return ctx.getImageData(0, 0, cols, rows).data;
-}
-
-function encodePixels(pixels: Uint8ClampedArray, time: number) {
-  const lines = ["", "", ""];
-  for (let j = 0; j < rows; j++) {
-    for (let i = 0; i < cols; i++) {
-      const o = (j * cols + i) * 4;
-      const r = pixels[o], g = pixels[o + 1], b = pixels[o + 2], alpha = pixels[o + 3];
-      const layer = b > g && b > r ? 2 : g > r ? 1 : 0;
-      const texture = .7 + .30 * Math.sin(i * 1.83 + j * 2.61 + Math.floor(time * 6) * .36);
-      const light = Math.max(r, g, b) / 255 * alpha / 255 * texture;
-      const glyph = light > .067 ? glyphs[Math.min(glyphs.length - 1, Math.floor(light * 11))] : " ";
-      for (let n = 0; n < 3; n++) lines[n] += n === layer ? glyph : " ";
-    }
-    if (j < rows - 1) for (let n = 0; n < 3; n++) lines[n] += "\n";
-  }
-  return lines;
-}
-
 export function FxmpSignal() {
-  const element = useRef<HTMLDivElement>(null);
+  const view = useRef<HTMLDivElement>(null);
+  const surface = useRef<HTMLCanvasElement>(null);
+  const pause = useRef(false);
+  const refresh = useRef<() => void>(() => {});
+  const [available, setAvailable] = useState(false);
+  const [paused, setPaused] = useState(false);
+  const [reduced, setReduced] = useState(false);
 
   useEffect(() => {
-    const node = element.current;
-    if (!node || !("IntersectionObserver" in window)) return;
-    const layers = Array.from(node.querySelectorAll("pre"));
-    const canvas = document.createElement("canvas");
-    canvas.width = cols;
-    canvas.height = rows;
-    const ctx = canvas.getContext("2d", { willReadFrequently: true });
-    if (!ctx) return;
+    const host = view.current;
+    const canvas = surface.current;
+    if (!host || !canvas || !("IntersectionObserver" in window) || !("ResizeObserver" in window)) return;
     const motion = matchMedia("(prefers-reduced-motion: reduce)");
-    let visible = false, raf = 0, elapsed = 0, last = 0;
-    let mx = 0, my = 0, goalX = 0, goalY = 0;
-    const frameMs = 1000 / 24;
-    function tick(now: number) {
-      raf = 0;
-      if (!visible || motion.matches || document.hidden) { last = 0; return; }
-      if (!last || now - last >= frameMs) {
-        const delta = last ? Math.min((now - last) / 1000, .085) : frameMs / 1000;
-        last = now;
-        elapsed += delta;
-        const ease = 1 - Math.exp(-delta * 4.5);
-        mx += (goalX - mx) * ease;
-        my += (goalY - my) * ease;
-        const frame = encodePixels(drawScene(ctx!, elapsed, mx, my), elapsed);
-        layers.forEach((layer, i) => { layer.textContent = frame[i]; });
-        node!.dataset.signalAnimating = "true";
-      }
-      raf = requestAnimationFrame(tick);
+    let visible = false, active = true, loading = false, failed = false;
+    let engine: ReturnType<typeof import("@/lib/signal-webgl").mountAsciiScene> = null;
+
+    function shouldPlay() { return visible && !document.hidden && !pause.current && !motion.matches; }
+    async function sync() {
+      if (!active) return;
+      setReduced(motion.matches);
+      host!.toggleAttribute("data-motion-reduced", motion.matches);
+      engine?.play(shouldPlay());
+      if (!shouldPlay() || loading || engine || failed) return;
+      loading = true;
+      try {
+        const { mountAsciiScene } = await import("@/lib/signal-webgl");
+        if (!active) return;
+        engine = mountAsciiScene(host!, canvas!);
+        failed = !engine;
+        setAvailable(!!engine);
+        engine?.play(shouldPlay());
+      } catch {
+        if (active) { failed = true; setAvailable(false); }
+      } finally { loading = false; }
     }
-    function sync() {
-      if (visible && !motion.matches && !document.hidden) {
-        if (!raf) raf = requestAnimationFrame(tick);
-      } else {
-        if (raf) cancelAnimationFrame(raf);
-        raf = last = 0;
-        delete node!.dataset.signalAnimating;
-        if (motion.matches) layers.forEach((layer, i) => { layer.textContent = art[i]; });
-      }
-    }
-    function move(event: PointerEvent) {
-      if (event.pointerType !== "mouse" || !visible || motion.matches) return;
-      const bounds = node!.getBoundingClientRect();
-      if (!bounds.width || !bounds.height) return;
-      const dx = (event.clientX - bounds.left) / bounds.width - .5;
-      const dy = (event.clientY - bounds.top) / bounds.height - .5;
-      goalX = Math.max(-1, Math.min(1, dx * 1.6));
-      goalY = Math.max(-1, Math.min(1, dy * 1.6));
-    }
-    const observer = new IntersectionObserver(([entry]) => { visible = entry.isIntersecting; sync(); }, { threshold: .12 });
-    observer.observe(node);
+
+    refresh.current = () => { void sync(); };
+    const observer = new IntersectionObserver(([entry]) => { visible = entry.isIntersecting; void sync(); }, { threshold: .12 });
+    observer.observe(host);
     motion.addEventListener("change", sync);
     document.addEventListener("visibilitychange", sync);
-    window.addEventListener("pointermove", move, { passive: true });
     return () => {
+      active = false;
       observer.disconnect();
       motion.removeEventListener("change", sync);
       document.removeEventListener("visibilitychange", sync);
-      window.removeEventListener("pointermove", move);
-      if (raf) cancelAnimationFrame(raf);
+      engine?.dispose();
+      host.removeAttribute("data-webgl-ready");
     };
   }, []);
 
   return (
-    <div ref={element} className="signal-field" data-fxmp-signal="" aria-hidden="true">
-      <div className="signal-scene" data-ascii-scene="">
+    <div ref={view} className="signal-field" data-fxmp-signal="">
+      <div className="signal-scene" data-ascii-scene="" aria-hidden="true">
         {art.map((layer, i) => <pre className={"signal-ascii signal-layer-" + i} key={i}>{layer}</pre>)}
+        <canvas ref={surface} className="signal-surface" />
       </div>
-      <span className="signal-caption">FXMP / SIGNAL</span>
+      {available && !reduced && (
+        <button type="button" className="signal-toggle" onClick={() => {
+          pause.current = !pause.current;
+          setPaused(pause.current);
+          refresh.current();
+        }}>{paused ? "Reprendre l’animation" : "Mettre l’animation en pause"}</button>
+      )}
     </div>
   );
 }

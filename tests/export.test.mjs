@@ -12,6 +12,8 @@ test("static homepage serves the public profile with French metadata and working
   assert.match(html, /id="contenu"/);
   assert.match(html, /href="#projets"/);
   assert.match(html, /id="projets"/);
+  assert.match(html, /class="ascii-screen" aria-hidden="true"/);
+  assert.match(html, /data-ascii-signal=""/);
   for (const link of [
     "https://vi.fxmp.org/",
     "https://fxmp.org/",

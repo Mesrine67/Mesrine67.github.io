@@ -1,5 +1,6 @@
 import { ArrowDown, ArrowUpRight, Braces, Code2, Download, Layers3, Monitor, Terminal } from "lucide-react";
 import { Card } from "@/components/ui/card";
+import { AsciiSignal } from "@/components/ascii-signal";
 import { ButtonLink } from "@/components/ui/button";
 
 const projects = [
@@ -32,9 +33,9 @@ export default function Home() {
             </div>
           </div>
           <div className="hero-art" aria-hidden="true">
-            <div className="art-header"><span /><span /><span /><i>FXMP / WORKSPACE</i></div>
-            <div className="art-body"><span className="art-corner">+</span><span className="art-mark">F<span>×</span></span><span className="art-corner art-corner-last">+</span></div>
-            <div className="art-footer"><span>WINDOWS · WEB · OUTILS</span><Braces size={16} /></div>
+            <div className="art-header"><span /><span /><span /><i>FXMP / SIGNAL</i></div>
+            <div className="art-body"><span className="art-corner">+</span><AsciiSignal /><span className="art-corner art-corner-last">+</span></div>
+            <div className="art-footer"><span>RUST · TAURI · WEB</span><Braces size={16} /></div>
           </div>
         </section>
 

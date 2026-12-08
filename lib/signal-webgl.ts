@@ -28,11 +28,10 @@ export function mountAsciiScene(host: HTMLElement, canvas: HTMLCanvasElement) {
   logo.scale.setScalar(markScale);
   scene.add(logo);
 
-  const material = new T.MeshStandardMaterial({
-    color: "#e4e6e8",
-    metalness: 0.12,
-    roughness: 0.52,
-  });
+  const materials: T.Material[] = [
+    new T.MeshBasicMaterial({ color: "#eef0f2", side: T.DoubleSide }),
+    new T.MeshStandardMaterial({ color: "#858c94", metalness: 0.12, roughness: 0.56 }),
+  ];
   const arms = mark.map((outline, index) => {
     const points = outline.map(([x, y]) => new T.Vector2(x * markScale, -y * markScale));
     const centre = points.reduce((sum, point) => sum.add(point), new T.Vector2()).divideScalar(points.length);
@@ -44,7 +43,7 @@ export function mountAsciiScene(host: HTMLElement, canvas: HTMLCanvasElement) {
       bevelThickness: 0.012,
       bevelSegments: 2,
       curveSegments: 1,
-    }), material);
+    }), materials);
     mesh.position.z = -0.06;
 
     const pivot = new T.Group();

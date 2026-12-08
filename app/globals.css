@@ -93,21 +93,16 @@ h1 em { font-style: normal; color: var(--primary); }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { transition-duration: 0s !important; scroll-behavior: auto !important; } }
 
 .signal-field { display: grid; justify-items: center; align-content: center; min-width: 0; min-height: clamp(12rem, 27vw, 27rem); container-type: inline-size; }
-.signal-ascii { margin: 0; font: 600 clamp(.32rem, 1.73cqi, 1rem)/.87 ui-monospace, Consolas, monospace; font-variant-ligatures: none; user-select: none; }
-.signal-line { display: block; white-space: pre; }
-.signal-face { color: var(--primary); }
-.signal-depth { color: var(--muted-foreground); }
-.signal-trace { color: color-mix(in srgb, var(--muted-foreground) 47%, var(--background)); }
+.signal-scene { display: grid; justify-items: center; }
+.signal-ascii { grid-area: 1 / 1; margin: 0; white-space: pre; font: 600 clamp(.24rem, 1.84cqi, 1.05rem)/.87 ui-monospace, Consolas, monospace; font-variant-ligatures: none; user-select: none; }
+.signal-layer-0 { color: color-mix(in srgb, var(--muted-foreground) 47%, var(--background)); }
+.signal-layer-1 { color: var(--muted-foreground); }
+.signal-layer-2 { color: var(--primary); }
 .signal-caption { color: var(--muted-foreground); font: .67rem ui-monospace, monospace; letter-spacing: .13em; margin-top: 6px; }
 @media (max-width: 640px) {
-  .signal-ascii { font-size: clamp(.24rem, 1.73cqi, .72rem); }
+  .signal-ascii { font-size: clamp(.24rem, 1.84cqi, .72rem); }
   .signal-field { min-height: 0; }
 }
-@media (prefers-reduced-motion: no-preference) {
-  .signal-ascii { animation: signal-enter .7s ease-out both; }
-}
-@keyframes signal-enter { from { opacity: .25; transform: translateY(8px); } to { opacity: 1; transform: none; } }
-
 .site-footer { position: relative; overflow: clip; background: var(--card); border-top: 1px solid var(--border); }
 .site-footer::before { content: ""; pointer-events: none; position: absolute; inset: 0;
   background: radial-gradient(ellipse at 82% 86%, color-mix(in srgb, var(--primary) 12%, transparent), transparent 55%);

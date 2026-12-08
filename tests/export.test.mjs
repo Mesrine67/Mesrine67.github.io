@@ -33,11 +33,15 @@ test("export includes crawl files and excludes old pages and assets", () => {
   }
 });
 
-test("the hero and browser tab share the exported FXMP signal icon", () => {
+test("the homepage exports static ASCII, a decorative crosshair, footer navigation and the FXMP favicon", () => {
   const html = readFileSync(new URL("index.html", out), "utf8");
   const icon = readFileSync(new URL("icon.svg", out), "utf8");
   assert.match(html, /<link rel="icon" href="\/icon\.svg(?:\?[^"]*)?"/);
-  assert.match(html, /<img[^>]+class="signal-icon"[^>]+src="\/icon\.svg"/);
+  assert.match(html, /data-ascii-scene=""/);
+  assert.match(html, /class="site-crosshair" data-site-crosshair="" aria-hidden="true"/);
+  assert.match(html, /<footer class="site-footer" data-site-footer=""/);
+  assert.match(html, /id="haut"/);
+  assert.match(html, /href="#haut"[^>]*>Retour en haut/);
   assert.match(icon, /viewBox="0 0 64 64"/);
   assert.match(icon, /fill="#ffb38d"/);
   assert.doesNotMatch(html, /data-ascii-signal/);

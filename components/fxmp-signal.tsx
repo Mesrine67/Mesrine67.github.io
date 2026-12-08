@@ -15,15 +15,15 @@ function contains(x: number, y: number, polygon: readonly Point[]) {
   return inside;
 }
 
-const cols = 86;
-const rows = 36;
-const glyphs = "··:;+xX#@";
+const cols = 76;
+const rows = 32;
+const glyphs = " .·:-=+*xX#%@";
 const letters: string[][] = [[], [], []];
 for (let row = 0; row < rows; row++) {
   const bands = ["", "", ""];
   for (let col = 0; col < cols; col++) {
-    const y = (row / (rows - 1) - .5) * 1.65;
-    const x = (col / (cols - 1) - .5) * 2.45;
+    const y = (row / (rows - 1) - .5) * 2.0;
+    const x = (col / (cols - 1) - .5) * 2.25;
     const sample = ((Math.imul(col + 11, 2654435761) ^ Math.imul(row + 5, 1597334677)) >>> 24) / 255;
     const plainX = x + y * .21;
     const plainY = y + x * .13;
@@ -36,8 +36,8 @@ for (let row = 0; row < rows; row++) {
     const ring2 = Math.hypot(u / .97, (v - .07) / .63);
     const orbit = Math.abs(ring1 - 1) < .032 || Math.abs(ring2 - 1) < .024;
     const band = face ? 2 : depth ? 1 : (orbit && sample > .19) || (ring1 < 1.15 && sample > .985) ? 0 : -1;
-    const value = band === 2 ? Math.min(8, 4 + Math.floor(sample * 3 + (1 - y) * 1.1))
-      : band === 1 ? 2 + Math.floor(sample * 4) : Math.floor(sample * 4);
+    const value = band === 2 ? Math.min(glyphs.length - 1, 7 + Math.floor(sample * 3 + (1 - y) * 0.8))
+      : band === 1 ? 3 + Math.floor(sample * 4) : Math.floor(sample * 3);
     for (let layer = 0; layer < bands.length; layer++) {
       bands[layer] += layer === band ? glyphs[value] : " ";
     }
@@ -109,7 +109,7 @@ export function FxmpSignal() {
           pause.current = !pause.current;
           setPaused(pause.current);
           refresh.current();
-        }}>{paused ? "Reprendre l’animation" : "Mettre l’animation en pause"}</button>
+        }} aria-pressed={paused}>{paused ? "Reprendre l’animation" : "Mettre l’animation en pause"}</button>
       )}
     </div>
   );

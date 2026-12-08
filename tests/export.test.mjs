@@ -38,6 +38,11 @@ test("the homepage exports static ASCII, a decorative crosshair, footer navigati
   const icon = readFileSync(new URL("icon.svg", out), "utf8");
   assert.match(html, /<link rel="icon" href="\/icon\.svg(?:\?[^"]*)?"/);
   assert.match(html, /data-ascii-scene=""/);
+  for (const layer of [0, 1, 2]) {
+    const initial = html.match(new RegExp('<pre class="signal-ascii signal-layer-' + layer + '">([\\s\\S]*?)</pre>'))?.[1];
+    assert.ok(initial?.trim(), "ASCII fallback remains visible without JavaScript");
+  }
+  assert.doesNotMatch(html, /data-signal-animating=/);
   assert.match(html, /class="site-crosshair" data-site-crosshair="" aria-hidden="true"/);
   assert.match(html, /<footer class="site-footer" data-site-footer=""/);
   assert.match(html, /id="haut"/);

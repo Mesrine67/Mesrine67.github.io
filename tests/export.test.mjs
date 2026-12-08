@@ -1,0 +1,33 @@
+import assert from "node:assert/strict";
+import { existsSync, readFileSync, readdirSync } from "node:fs";
+import { test } from "node:test";
+
+const out = new URL("../out/", import.meta.url);
+
+test("static homepage serves the public profile with French metadata and working section anchors", () => {
+  const html = readFileSync(new URL("index.html", out), "utf8");
+  assert.match(html, /<html lang="fr"/);
+  assert.match(html, /<link rel="canonical" href="https:\/\/mesrine67\.github\.io\/?"/);
+  assert.match(html, /href="#contenu"/);
+  assert.match(html, /id="contenu"/);
+  assert.match(html, /href="#projets"/);
+  assert.match(html, /id="projets"/);
+  for (const link of [
+    "https://vi.fxmp.org/",
+    "https://fxmp.org/",
+    "https://github.com/Mesrine67/rage-cli",
+    "https://github.com/Mesrine67/fxmpOS",
+    "https://github.com/Mesrine67/hebergtonserv-desktop",
+    "https://github.com/Mesrine67/fxmp-tools-releases/releases",
+  ]) assert.ok(html.includes('href="' + link + '"'), link);
+  assert.doesNotMatch(html, /LSDream|<form|discord\.com\/api\/webhooks/i);
+});
+
+test("export includes crawl files and excludes old pages and assets", () => {
+  assert.match(readFileSync(new URL("robots.txt", out), "utf8"), /https:\/\/mesrine67\.github\.io\/sitemap\.xml/);
+  assert.match(readFileSync(new URL("sitemap.xml", out), "utf8"), /<loc>https:\/\/mesrine67\.github\.io\/<\/loc>/);
+  assert.ok(readdirSync(new URL("_next/", out)).length > 0);
+  for (const path of ["main.html", "main.js", "pages/formulaire.html", "pages/reglement.html", "pages/twoStepForms.html", "assets/wallpaper.jpg"]) {
+    assert.equal(existsSync(new URL(path, out)), false, path);
+  }
+});

@@ -1,5 +1,22 @@
-# LSDream-Website
-This is my first project with HTML/CSS<br>
-Simple website use css/js/html for fivem server wl
+# PaPi / FXMP
 
-Preview → https://dakooom.github.io/LSDream-Website/main.html
+Vitrine personnelle en français : FXMP VI Desktop en premier, puis les projets publics FXMP OS, RAGE CLI, HébergTonServ Desktop et les téléchargements de FXMP Tools. Le site remplace les anciennes pages LSDream. Il n’en conserve ni les formulaires, ni les scripts, ni les images dans la version publiée. L’ancien contenu reste récupérable dans l’historique Git ; aucun historique n’est réécrit.
+
+## Développement
+
+Node.js 22 et npm. Next.js App Router, Tailwind CSS et composants locaux au format shadcn/ui. Aucun serveur, compte, formulaire ou service de statistiques n’est nécessaire.
+
+```sh
+npm ci --ignore-scripts
+npm run dev
+npm run build
+npm test
+```
+
+Le build exporte le site dans `out/`. Les tests vérifient les liens et ancres de la page, les métadonnées d’indexation et l’absence des anciens fichiers. Ils n’appellent pas les sites externes.
+
+## Publication GitHub Pages
+
+Le dépôt utilisateur est publié à la racine de https://mesrine67.github.io/ ; pas de `basePath`. La CI valide l’export dans les PR ; seul `main` peut le publier via GitHub Actions.
+
+Pour la bascule initiale : après validation de la PR, choisir **Settings → Pages → Build and deployment → Source → GitHub Actions** au moment de la fusion, puis vérifier le run **Build and publish the FXMP profile**. Si la fusion a précédé le changement de source, relancer le workflow depuis `main`. Vérifier ensuite la page d’accueil, ses assets et la disparition des anciennes URL. Ne pas supprimer l’ancien historique Git.

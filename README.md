@@ -21,7 +21,8 @@ Le style de registre shadcn/ui est déclaré dans `components.json` (`base-mira`
 
 ## Animation ASCII
 
-Le X utilise une projection 3D sur un petit canvas 2D et trois couches de texte ASCII. Le moteur vient du [portail FXMP VI Desktop](https://github.com/Mesrine67/fxmp-VI-desktop/blob/main/deploy/distribution/mirror/signal-mark.tsx) ; les polygones reprennent le X de la vitrine. Le rendu fait pivoter le logo et les orbites, réagit à la souris et s’arrête hors écran ou dans un onglet masqué. Une grille statique exportée reste visible sans JavaScript ou lorsque la réduction des animations est demandée.
+La scène reprend le pipeline de [YAMP](https://github.com/yamp-project/yetanother.mp/blob/main/src/components/ProjectScene.vue) : géométrie éclairée en Three.js, échantillonnage en basse résolution puis réécriture en glyphes selon la luminosité. La scène, le logo et les graphiques FXMP sont originaux ; aucun composant Vue n’est chargé. Le passage par WebGL est chargé à la demande ; arrêt hors écran ou sur pause, repli ASCII statique en mode mouvement réduit ou sans WebGL. Le pied de page révèle séparément sa grille et son contenu au défilement et revient à une présentation normale en mouvement réduit.
+
 
 ## Publication GitHub Pages
 

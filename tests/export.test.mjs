@@ -12,7 +12,7 @@ test("static homepage serves the public profile with French metadata and working
   assert.match(html, /id="contenu"/);
   assert.match(html, /href="#projets"/);
   assert.match(html, /id="projets"/);
-  assert.match(html, /data-fxmp-signal="" aria-hidden="true"/);
+  assert.match(html, /data-fxmp-signal=""/);
   for (const link of [
     "https://vi.fxmp.org/",
     "https://fxmp.org/",
@@ -37,7 +37,9 @@ test("the homepage exports static ASCII, a decorative crosshair, footer navigati
   const html = readFileSync(new URL("index.html", out), "utf8");
   const icon = readFileSync(new URL("icon.svg", out), "utf8");
   assert.match(html, /<link rel="icon" href="\/icon\.svg(?:\?[^"]*)?"/);
-  assert.match(html, /data-ascii-scene=""/);
+  assert.match(html, /data-ascii-scene="" aria-hidden="true"/);
+  assert.match(html, /<canvas class="signal-surface"/);
+  assert.match(html, /id="footer-glyph-pattern"/);
   for (const layer of [0, 1, 2]) {
     const initial = html.match(new RegExp('<pre class="signal-ascii signal-layer-' + layer + '">([\\s\\S]*?)</pre>'))?.[1];
     assert.ok(initial?.trim(), "ASCII fallback remains visible without JavaScript");

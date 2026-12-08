@@ -1,5 +1,6 @@
 import { ArrowDown, ArrowUpRight, Braces, Code2, Download, Layers3, Monitor, Terminal } from "lucide-react";
 import { Card } from "@/components/ui/card";
+import { FxmpSignal } from "@/components/fxmp-signal";
 import { ButtonLink } from "@/components/ui/button";
 
 const projects = [
@@ -14,7 +15,7 @@ export default function Home() {
     <div className="shell">
       <a className="skip" href="#contenu">Aller au contenu</a>
       <header className="top">
-        <a href="/" className="brand"><span className="brand-icon" aria-hidden="true">F<span>×</span></span> PaPi <span className="subtle">/</span> FXMP</a>
+        <a href="/" className="brand"><span className="brand-icon" aria-hidden="true" /> PaPi <span className="subtle">/</span> FXMP</a>
         <nav aria-label="Navigation principale">
           <a href="#projets">Projets</a>
           <a href="https://github.com/Mesrine67">GitHub <ArrowUpRight aria-hidden="true" size={14} /></a>
@@ -32,9 +33,9 @@ export default function Home() {
             </div>
           </div>
           <div className="hero-art" aria-hidden="true">
-            <div className="art-header"><span /><span /><span /><i>FXMP / WORKSPACE</i></div>
-            <div className="art-body"><span className="art-corner">+</span><span className="art-mark">F<span>×</span></span><span className="art-corner art-corner-last">+</span></div>
-            <div className="art-footer"><span>WINDOWS · WEB · OUTILS</span><Braces size={16} /></div>
+            <div className="art-header"><span /><span /><span /><i>FXMP / SIGNAL</i></div>
+            <div className="art-body"><span className="art-corner">+</span><FxmpSignal /><span className="art-corner art-corner-last">+</span></div>
+            <div className="art-footer"><span>RUST · TAURI · WEB</span><Braces size={16} /></div>
           </div>
         </section>
 

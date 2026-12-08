@@ -12,6 +12,7 @@ test("static homepage serves the public profile with French metadata and working
   assert.match(html, /id="contenu"/);
   assert.match(html, /href="#projets"/);
   assert.match(html, /id="projets"/);
+  assert.match(html, /data-fxmp-signal="" aria-hidden="true"/);
   for (const link of [
     "https://vi.fxmp.org/",
     "https://fxmp.org/",
@@ -30,4 +31,14 @@ test("export includes crawl files and excludes old pages and assets", () => {
   for (const path of ["main.html", "main.js", "pages/formulaire.html", "pages/reglement.html", "pages/twoStepForms.html", "assets/wallpaper.jpg"]) {
     assert.equal(existsSync(new URL(path, out)), false, path);
   }
+});
+
+test("the hero and browser tab share the exported FXMP signal icon", () => {
+  const html = readFileSync(new URL("index.html", out), "utf8");
+  const icon = readFileSync(new URL("icon.svg", out), "utf8");
+  assert.match(html, /<link rel="icon" href="\/icon\.svg(?:\?[^"]*)?"/);
+  assert.match(html, /<img[^>]+class="signal-icon"[^>]+src="\/icon\.svg"/);
+  assert.match(icon, /viewBox="0 0 64 64"/);
+  assert.match(icon, /fill="#ffb38d"/);
+  assert.doesNotMatch(html, /data-ascii-signal/);
 });
